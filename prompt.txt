@@ -1,0 +1,67 @@
+Here's the updated prompt integrating the codebase-wiki sync system into the original LLM Wiki pattern:
+
+LLM Wiki — Codebase Edition
+A pattern for building a living knowledge base that stays continuously synchronized with your codebase.
+The Core Idea
+Most documentation systems fail the same way: the code moves, the docs don't. Engineers write documentation once and then never touch it again. The codebase drifts. The wiki becomes a liability — confidently wrong, quietly misleading.
+This pattern is different. The wiki is not written by humans and left to rot. It is written and maintained by an LLM agent that treats the codebase and the wiki as two representations of the same system — one executable, one human-readable — and keeps them synchronized continuously.
+The codebase is the source of truth for execution. The wiki is the source of truth for structured understanding. Neither is subordinate to the other. They evolve together, and the LLM is the bridge that keeps them aligned.
+You never (or rarely) write the wiki yourself. When you change the code, the LLM reads the diff, understands what changed and why, and updates the relevant wiki pages — architecture notes, concept explanations, feature docs, decision records. When you query the wiki, the LLM synthesizes answers grounded in both the current code and the accumulated documentation. When you ask for code, the LLM consults the wiki to understand the system before writing anything.
+The result: documentation that compounds rather than decays. The longer the project runs, the richer and more accurate the wiki becomes — because the LLM does the maintenance work that no human ever wants to do.
+
+Architecture
+Three layers:
+The codebase — your source files. The LLM reads from them, never modifies them outside of normal development. This is the ground truth for what the system actually does.
+The wiki — a directory of LLM-generated markdown files. Architecture pages, concept explanations, feature docs, decision records, a component index, a changelog narrative. The LLM owns this layer entirely. You read it; the LLM writes and maintains it.
+The schema — a configuration document (e.g. CLAUDE.md for Claude Code, AGENTS.md for Codex) that defines the wiki structure, page conventions, and the three synchronization loops. This is what transforms the LLM from a generic assistant into a disciplined documentation maintainer. You and the LLM co-evolve this over time.
+
+The Three Loops
+Loop 1 — Code → Wiki Sync
+When code changes, the wiki updates.
+The LLM reads the diff or the changed files, identifies what conceptually changed (new feature, refactor, API change, deleted module, behavior shift), and updates the relevant wiki pages. A single meaningful commit might touch 5–10 wiki pages: the feature page, the architecture overview, the affected component pages, the decision log. The LLM flags when a change contradicts existing documentation and either rewrites the page or surfaces the contradiction for your review.
+Trigger this loop: manually after a meaningful commit, on a scheduled basis, or automatically via a git hook. How closely you supervise is up to you — some teams review every update, others let it run and audit periodically.
+Loop 2 — Wiki → Code Guidance
+When writing new code, the wiki informs it.
+Before generating or modifying code, the LLM reads the wiki to understand the system — existing patterns, architectural constraints, naming conventions, past decisions and their rationale. This means generated code fits the project rather than fighting it. It also means the LLM can flag when a requested change would violate a documented constraint or contradict a past decision.
+This loop closes the circle: the wiki doesn't just document what was built — it shapes what gets built next.
+Loop 3 — Lint Loop
+Periodically, the LLM audits the alignment between code and wiki.
+It checks for: wiki pages describing behavior that no longer matches the code, code patterns or modules with no wiki coverage, architectural claims that have drifted from the implementation, stale decision records that were superseded without documentation, missing cross-references between related concepts. The output is a list of detected inconsistencies with suggested fixes — the LLM can resolve most of them automatically, and surfaces the rest for your review.
+Run the lint loop before major releases, after large refactors, or on a regular schedule.
+
+Wiki Structure
+A recommended starting structure — adapt to your project:
+wiki/
+  index.md          # catalog of all pages with one-line summaries
+  log.md            # append-only sync log: ingests, updates, lint passes
+  overview.md       # high-level system description and architecture
+  architecture/     # system design, data flow, infrastructure decisions
+  features/         # one page per feature or capability
+  components/       # one page per significant module or service
+  concepts/         # domain concepts, data models, shared vocabulary
+  decisions/        # ADRs — architecture decision records
+  api/              # interfaces, contracts, protocols
+index.md is content-oriented. Every page listed with a link, one-line summary, and tags. The LLM reads this first when answering any query. Keep it current.
+log.md is chronological. Append-only record of every sync, query, and lint pass — with timestamps and what changed. Use a consistent prefix format (e.g. ## [2026-04-12] sync | feat: add payment webhook) so entries are greppable.
+
+Operations
+Ingest a source (external article, RFC, design doc, post-mortem): drop it into a raw/ directory, tell the LLM to process it. The LLM reads it, discusses key takeaways with you, writes a summary, and integrates new information into the relevant wiki pages. Good insights from outside the codebase belong in the wiki too.
+Answer a query: the LLM reads the index, drills into relevant pages, cross-references against the current code if needed, and synthesizes an answer. Valuable answers — a comparison, an analysis, a discovered connection — get filed back into the wiki as new pages. Explorations compound.
+Generate code: the LLM consults the wiki before writing, ensuring new code respects the established architecture and conventions.
+Run lint: the LLM does a full sweep for code-wiki drift and returns a prioritized list of inconsistencies. Most can be auto-resolved; the rest get queued for review.
+
+Why It Works
+The reason documentation drifts is not that engineers are negligent — it's that maintenance is invisible, tedious, and unrewarded. Updating cross-references, rewriting a stale architecture page, tracking down which pages are affected by a refactor: this is the work no one does. LLMs don't get bored, don't deprioritize documentation in a sprint, and can touch fifteen pages in one pass. The cost of maintenance drops to near zero.
+The human's job is to write the code, make the architectural decisions, and ask the right questions. The LLM's job is everything documentation — the summarizing, cross-referencing, filing, consistency-checking, and bookkeeping that makes a knowledge base stay useful over time.
+The wiki becomes a compounding asset. The longer the project runs, the richer and more accurate the documentation — not in spite of the project growing, but because of it.
+
+Tips
+
+Git-native: the wiki is just markdown files in a repo. Version history, branching, and code review for documentation changes come for free.
+Obsidian works well as a wiki browser — graph view shows the shape of your knowledge, what's connected, what's orphaned.
+Decision records matter: the most valuable wiki pages are often not "what does this do" but "why was it built this way." Have the LLM write an ADR for every significant architectural choice.
+Start small: a single overview.md and index.md is enough to begin. The structure will emerge from the project.
+The schema evolves: document your conventions in CLAUDE.md / AGENTS.md and update them as you learn what works. The schema is as important as the wiki itself.
+
+
+This document describes the pattern, not a specific implementation. Directory structure, page formats, sync triggers, tooling — all depend on your project and preferences. Share this with your LLM agent and build the version that fits your needs.
